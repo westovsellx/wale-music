@@ -19,8 +19,8 @@
     "files": ["src/**/*", "public/**/*", "package.json"],
     "asar": true,
     "win": {
-      "target": ["nsis", "portable"],
-      "artifactName": "WAVE-Music-${version}-${target}.${ext}"
+  "target": ["nsis", "portable"]
+},
     },
     "nsis": {
       "oneClick": false,
