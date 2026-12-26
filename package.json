@@ -1,8 +1,7 @@
 {
   "name": "wave-music-player",
-  "version": "3.0.0",
-  "description": "WAVE Music 3.0 - Music Player",
-  "author": "WAVE",
+  "version": "3.1.0",
+  "description": "WAVE Music 3.1 — local player with Audius catalog and official music embeds",
   "main": "src/main.cjs",
   "license": "UNLICENSED",
   "scripts": {
@@ -26,7 +25,10 @@
     ],
     "asar": true,
     "win": {
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "oneClick": false,

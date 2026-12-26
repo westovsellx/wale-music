@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>WAVE Music 3.0</title>
+  <title>WAVE Music 3.1</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="aurora" data-motion="spectrum">
@@ -14,12 +14,13 @@
     <nav class="nav">
       <button class="nav-item active" data-tab="home"><span>⌂</span>Главная</button>
       <button class="nav-item" data-tab="library"><span>♫</span>Моя музыка</button>
+      <button class="nav-item" data-tab="sources"><span>⌕</span>Источники</button>
       <button class="nav-item" data-tab="equalizer"><span>▥</span>Эквалайзер</button>
       <button class="nav-item" data-tab="appearance"><span>✧</span>Оформление</button>
       <button class="nav-item" data-tab="stats"><span>✦</span>Достижения</button>
       <button class="nav-item" data-tab="account"><span>◎</span>Профиль</button>
     </nav>
-    <div class="sidebar-bottom"><span class="live-dot"></span> WAVE 3.0 <small>LOCAL MUSIC STUDIO</small></div>
+    <div class="sidebar-bottom"><span class="live-dot"></span> WAVE 3.1 <small>MULTI-SOURCE MUSIC</small></div>
   </aside>
 
   <main class="main">
@@ -30,7 +31,7 @@
 
     <section class="page active" id="home">
       <div class="hero">
-        <div class="hero-copy"><span class="pill">WAVE MUSIC 3.0 · PERSONAL PLAYER</span><h2>Погрузись<br>в свой <em>звук.</em></h2><p>Твоя локальная музыкальная коллекция, мощный эквалайзер и оформление под настроение.</p>
+        <div class="hero-copy"><span class="pill">WAVE MUSIC 3.1 · PERSONAL PLAYER</span><h2>Погрузись<br>в свой <em>звук.</em></h2><p>Твоя локальная музыкальная коллекция, мощный эквалайзер и оформление под настроение.</p>
           <div class="hero-actions"><button class="btn primary" id="addMusic">＋ Добавить музыку</button><button class="btn secondary" data-tab="library">Открыть библиотеку <span>→</span></button></div>
           <div class="file-note">MP3 · WAV · FLAC* · M4A · AAC · OGG · OPUS <small>*зависит от поддержки кодека браузером/Windows</small></div>
         </div>
@@ -52,6 +53,29 @@
       <div class="track-list library-list" id="libraryList"><div class="empty-state"><span>♫</span><b>Библиотека пуста</b><p>Выбери MP3, WAV, FLAC, M4A или другой аудиофайл.</p></div></div>
     </section>
 
+    <section class="page" id="sources">
+      <div class="section-heading"><div><div class="eyebrow">DISCOVER MUSIC</div><h3>Музыкальные источники</h3><p class="muted">Ищи музыку в Audius и открывай официальные плееры других сервисов прямо в WAVE.</p></div></div>
+      <div class="panel source-search-panel">
+        <div class="source-search-head"><div><span class="eyebrow">OPEN MUSIC CATALOG</span><h4>Поиск в Audius</h4><p>Каталог независимых артистов. Доступные треки можно слушать в WAVE и добавлять в свою библиотеку.</p></div><span class="source-badge">AUDIO STREAM</span></div>
+        <div class="source-search-row"><input id="sourceSearch" type="search" maxlength="120" placeholder="Название трека, артист или жанр…"><button class="btn primary" id="sourceSearchButton">Найти музыку</button><button class="btn secondary" id="sourceTrendingButton">Популярное</button></div>
+        <div class="source-status" id="sourceStatus" role="status">Введи запрос или нажми «Популярное», чтобы загрузить подборку.</div>
+        <div class="source-results" id="audiusResults"><div class="empty-state"><span>♫</span><b>Открой музыкальный каталог</b><p>Поиск выполняется через официальный Audius API.</p></div></div>
+      </div>
+      <div class="section-heading source-other-heading"><div><div class="eyebrow">MORE PLATFORMS</div><h3>Другие платформы</h3><p class="muted">Поиск откроет официальный сервис. Чтобы встроить проигрыватель, вставь ссылку ниже.</p></div></div>
+      <div class="provider-grid">
+        <article class="provider-card"><div class="provider-logo youtube-logo">▶</div><div><b>YouTube</b><small>Видео и музыкальные клипы</small></div><button class="btn secondary" data-provider-search="youtube">Искать ↗</button></article>
+        <article class="provider-card"><div class="provider-logo spotify-logo">◉</div><div><b>Spotify</b><small>Треки, альбомы и плейлисты</small></div><button class="btn secondary" data-provider-search="spotify">Искать ↗</button></article>
+        <article class="provider-card"><div class="provider-logo soundcloud-logo">☁</div><div><b>SoundCloud</b><small>Музыка и миксы</small></div><button class="btn secondary" data-provider-search="soundcloud">Искать ↗</button></article>
+        <article class="provider-card"><div class="provider-logo apple-logo">♪</div><div><b>Apple Music</b><small>Каталог Apple Music</small></div><button class="btn secondary" data-provider-search="apple">Искать ↗</button></article>
+      </div>
+      <div class="panel source-embed-panel">
+        <div class="source-search-head"><div><span class="eyebrow">OFFICIAL EMBED PLAYER</span><h4>Встроить проигрыватель</h4><p>Вставь ссылку на YouTube, Spotify, SoundCloud или Apple Music — WAVE покажет официальный плеер платформы.</p></div><span class="source-badge embed-badge">PLATFORM PLAYER</span></div>
+        <div class="source-search-row embed-row"><input id="sourceLink" type="url" placeholder="https://open.spotify.com/track/…"><button class="btn primary" id="embedLinkButton">Открыть в WAVE</button><button class="btn secondary" id="clearEmbedButton">Закрыть</button></div>
+        <div class="embed-message" id="embedMessage">Встроенный плеер использует аккаунт и условия самого сервиса. Воспроизведение через iframe не проходит через эквалайзер и очередь WAVE.</div>
+        <div class="official-embed-wrap" id="officialEmbedWrap" hidden></div>
+      </div>
+    </section>
+
     <section class="page" id="equalizer">
       <div class="section-heading"><div><div class="eyebrow">SOUND SHAPING</div><h3>Эквалайзер</h3><p class="muted">Настраивай частоты и меняй характер звучания.</p></div><label class="toggle"><input type="checkbox" id="eqEnabled" checked><span class="toggle-ui"></span><b>Включён</b></label></div>
       <div class="panel eq-panel">
@@ -60,7 +84,7 @@
         <div class="eq-sliders" id="eqSliders"></div>
         <div class="eq-footer"><button class="btn secondary" id="eqReset">Сбросить</button><span class="muted">Диапазон −12…+12 dB</span><button class="btn primary" id="eqSave">Сохранить профиль</button></div>
       </div>
-      <div class="info-panel"><b>Как работает эквалайзер</b><p>WAVE обрабатывает звук через Web Audio API. Изменения применяются к воспроизводимым аудиофайлам и прямым аудиоссылкам. Первое нажатие «Play» активирует аудиодвижок браузера.</p></div>
+      <div class="info-panel"><b>Как работает эквалайзер</b><p>WAVE обрабатывает локальные файлы и прямые аудиопотоки Audius через Web Audio API. Встроенные YouTube, Spotify, SoundCloud и Apple Music используют собственные проигрыватели и свои элементы управления.</p></div>
     </section>
 
     <section class="page" id="appearance">
@@ -90,7 +114,7 @@
     <section class="page" id="account">
       <div class="section-heading"><div><div class="eyebrow">WAVE IDENTITY</div><h3>Профиль слушателя</h3><p class="muted">Локальный профиль и данные этой установки.</p></div></div>
       <div class="profile-card panel"><div class="profile-avatar">W</div><div class="profile-data"><label for="displayName">Твоё имя в WAVE</label><input id="displayName" maxlength="30" placeholder="Как тебя называть?"><button class="btn primary" id="saveName">Сохранить имя</button><p class="muted" id="profileMessage">Профиль хранится локально на этом устройстве.</p></div></div>
-      <div class="info-panel cloud-note"><b>О синхронизации и онлайн-каталогах</b><p>Эта сборка — самостоятельный локальный плеер: она воспроизводит добавленные тобой аудиофайлы и прямые ссылки на аудиопотоки. Для облачных аккаунтов и каталогов Spotify/YouTube нужны отдельные официальные API-доступы и соблюдение их ограничений. WAVE не обходит DRM и не извлекает защищённые потоки.</p></div>
+      <div class="info-panel cloud-note"><b>Музыкальные источники</b><p>Audius подключён через официальный API для поиска и прямого воспроизведения доступных треков. YouTube, Spotify, SoundCloud и Apple Music открываются через официальные встроенные плееры или поиск сервиса. Подписки и ограничения сервисов сохраняются. WAVE не обходит DRM и не извлекает защищённые потоки.</p></div>
       <div class="info-panel"><b>Хранение музыки</b><p>Добавленные файлы сохраняются в локальной базе браузера/приложения на этом устройстве. Исходные файлы на диске не перемещаются и не удаляются.</p><button class="btn danger" id="clearLibrary">Очистить библиотеку WAVE</button></div>
     </section>
   </main>

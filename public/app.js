@@ -167,7 +167,7 @@
     if (!items.length) {
       container.innerHTML = `<div class="empty-state"><span>♫</span><b>Ничего не найдено</b><p>Добавь аудиофайлы или измени поиск.</p></div>`; return;
     }
-    container.innerHTML = items.map(track => `<div class="track-row" data-track-id="${safeText(track.id)}"><div class="track-cover">♫</div><div class="track-name"><b title="${safeText(track.name)}">${safeText(track.name)}</b><small>${safeText(track.sourceLabel || 'Локальный аудиофайл')}</small></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><button class="row-btn" data-action="play" title="Воспроизвести">▶</button><button class="row-btn ${track.favorite ? 'fav' : ''}" data-action="favorite" title="В избранное">${track.favorite ? '♥' : '♡'}</button></div>`).join('');
+    container.innerHTML = items.map(track => { const cover = /^https:\/\//i.test(track.artworkUrl || '') ? `<img src="${safeText(track.artworkUrl)}" alt="" loading="lazy">` : '♫'; const subtitle = track.artist ? `${track.artist} · ${track.sourceLabel || 'Музыка'}` : (track.sourceLabel || 'Локальный аудиофайл'); return `<div class="track-row" data-track-id="${safeText(track.id)}"><div class="track-cover">${cover}</div><div class="track-name"><b title="${safeText(track.name)}">${safeText(track.name)}</b><small>${safeText(subtitle)}</small></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><button class="row-btn" data-action="play" title="Воспроизвести">▶</button><button class="row-btn ${track.favorite ? 'fav' : ''}" data-action="favorite" title="В избранное">${track.favorite ? '♥' : '♡'}</button></div>`; }).join('');
   }
   function renderLists() {
     const recent = [...tracks].sort((a,b) => b.addedAt - a.addedAt).slice(0, 6);
@@ -183,7 +183,7 @@
   function trackWord(count) { const n = count % 10, n100 = count % 100; if (n === 1 && n100 !== 11) return 'трек'; if (n >= 2 && n <= 4 && (n100 < 12 || n100 > 14)) return 'трека'; return 'треков'; }
   async function persistTrack(track) {
     if (!db) return;
-    const record = { id: track.id, name: track.name, sourceLabel: track.sourceLabel, addedAt: track.addedAt, favorite: !!track.favorite, duration: track.duration || 0, blob: track.blob || null, remoteUrl: track.remoteUrl || null, mime: track.mime || '' };
+    const record = { id: track.id, name: track.name, artist: track.artist || '', sourceLabel: track.sourceLabel, provider: track.provider || '', sourceId: track.sourceId || '', sourceUrl: track.sourceUrl || '', artworkUrl: track.artworkUrl || '', addedAt: track.addedAt, favorite: !!track.favorite, duration: track.duration || 0, blob: track.blob || null, remoteUrl: track.remoteUrl || null, mime: track.mime || '' };
     await dbPutTrack(record);
   }
   async function addFiles(fileList) {
@@ -205,12 +205,127 @@
     });
   }
   function trackById(trackId) { return tracks.find(t => t.id === trackId); }
+  async function addAudiusTrack(remoteTrack, autoplay = false) {
+    const trackId = `audius-${remoteTrack.id}`;
+    let track = trackById(trackId);
+    if (!track) {
+      track = {
+        id: trackId,
+        sourceId: String(remoteTrack.id),
+        provider: 'audius',
+        name: remoteTrack.title || 'Без названия',
+        artist: remoteTrack.artist || 'Audius artist',
+        sourceLabel: 'Audius',
+        sourceUrl: remoteTrack.permalink || 'https://audius.co',
+        artworkUrl: remoteTrack.artworkUrl || '',
+        addedAt: Date.now(),
+        favorite: false,
+        remoteUrl: remoteTrack.streamUrl,
+        url: remoteTrack.streamUrl,
+        duration: Number(remoteTrack.duration) || 0
+      };
+      tracks.unshift(track);
+      try { await persistTrack(track); } catch { storageOk = false; }
+      stats.added += 1;
+      saveStats();
+      renderLists();
+      renderStats();
+    }
+    if (autoplay) await playTrack(track.id);
+    else toast('Трек Audius добавлен в библиотеку');
+    return track;
+  }
+
+  function renderAudiusResults(items) {
+    const container = $('audiusResults');
+    if (!items.length) {
+      container.innerHTML = '<div class="empty-state"><span>⌕</span><b>Ничего не найдено</b><p>Попробуй другой запрос или нажми «Популярное».</p></div>';
+      return;
+    }
+    container.innerHTML = items.map(track => {
+      const image = /^https:\/\//i.test(track.artworkUrl || '') ? `<img src="${safeText(track.artworkUrl)}" alt="" loading="lazy">` : '♫';
+      return `<article class="source-track" data-audius-id="${safeText(track.id)}"><div class="source-cover">${image}</div><div class="source-track-info"><b title="${safeText(track.title)}">${safeText(track.title)}</b><small>${safeText(track.artist)}${track.genre ? ` · ${safeText(track.genre)}` : ''} · ${fmt(track.duration)}</small><a href="${safeText(track.permalink)}" target="_blank" rel="noreferrer">Открыть страницу Audius ↗</a></div><div class="source-track-actions"><button class="btn primary" data-audius-action="play">▶ Слушать</button><button class="btn secondary" data-audius-action="add">＋ В библиотеку</button></div></article>`;
+    }).join('');
+    container._audiusResults = items;
+  }
+
+  async function searchAudius(mode = 'search') {
+    const query = $('sourceSearch').value.trim();
+    if (mode === 'search' && query.length < 2) { toast('Введи хотя бы 2 символа'); $('sourceSearch').focus(); return; }
+    if (!window.waveCatalog) {
+      $('sourceStatus').textContent = 'Каталог Audius доступен в Windows-приложении WAVE. Открой эту страницу внутри установленного приложения.';
+      toast('Для онлайн-источников нужна настольная версия WAVE 3.1');
+      return;
+    }
+    const buttons = [$('sourceSearchButton'), $('sourceTrendingButton')];
+    buttons.forEach(button => button.disabled = true);
+    $('sourceStatus').textContent = mode === 'trending' ? 'Загружаю популярные треки Audius…' : `Ищу «${query}» в Audius…`;
+    try {
+      const items = mode === 'trending' ? await window.waveCatalog.trendingAudius() : await window.waveCatalog.searchAudius(query);
+      renderAudiusResults(items);
+      $('sourceStatus').textContent = `Найдено: ${items.length}. Доступные треки можно слушать прямо в WAVE.`;
+    } catch (error) {
+      $('sourceStatus').textContent = error?.message || 'Не удалось подключиться к Audius. Проверь интернет и повтори запрос.';
+      $('audiusResults').innerHTML = '<div class="empty-state"><span>!</span><b>Каталог временно недоступен</b><p>Попробуй ещё раз немного позже.</p></div>';
+    } finally { buttons.forEach(button => button.disabled = false); }
+  }
+
+  function createOfficialEmbed(rawValue) {
+    let url;
+    try { url = new URL(String(rawValue || '').trim()); } catch { throw new Error('Вставь полную ссылку из музыкального сервиса'); }
+    if (url.protocol !== 'https:') throw new Error('Поддерживаются только безопасные HTTPS-ссылки');
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtu.be' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+      let videoId = '';
+      if (host === 'youtu.be') videoId = url.pathname.split('/').filter(Boolean)[0] || '';
+      else videoId = url.searchParams.get('v') || (url.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] || '');
+      const playlistId = url.searchParams.get('list');
+      if (videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId)) return { provider: 'youtube', src: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`, title: 'YouTube player' };
+      if (playlistId && /^[A-Za-z0-9_-]+$/.test(playlistId)) return { provider: 'youtube', src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(playlistId)}`, title: 'YouTube playlist' };
+      throw new Error('Не удалось распознать видео или плейлист YouTube');
+    }
+    if (host === 'open.spotify.com') {
+      const match = url.pathname.match(/\/(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/);
+      if (!match) throw new Error('Нужна обычная ссылка Spotify на трек, альбом или плейлист');
+      return { provider: 'spotify', src: `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator`, title: 'Spotify player' };
+    }
+    if (host === 'soundcloud.com') {
+      return { provider: 'soundcloud', src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.href)}&color=%239e83ff&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true`, title: 'SoundCloud player' };
+    }
+    if (host === 'music.apple.com' || host === 'embed.music.apple.com') {
+      const path = url.pathname.replace(/^\/+/, '');
+      if (!/^[A-Za-z0-9/_-]+$/.test(path)) throw new Error('Не удалось распознать ссылку Apple Music');
+      return { provider: 'apple', src: `https://embed.music.apple.com/${path}${url.search}`, title: 'Apple Music player' };
+    }
+    throw new Error('Поддерживаются ссылки YouTube, Spotify, SoundCloud и Apple Music');
+  }
+  function showOfficialEmbed() {
+    const wrap = $('officialEmbedWrap');
+    try {
+      const embed = createOfficialEmbed($('sourceLink').value);
+      audio.pause();
+      wrap.innerHTML = '';
+      wrap.className = `official-embed-wrap ${embed.provider}`;
+      const iframe = document.createElement('iframe');
+      iframe.src = embed.src;
+      iframe.title = embed.title;
+      iframe.loading = 'lazy';
+      iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      wrap.appendChild(iframe);
+      wrap.hidden = false;
+      $('embedMessage').textContent = `Официальный плеер ${embed.provider} открыт. Для некоторых треков может потребоваться вход или подписка в самом сервисе.`;
+    } catch (error) { toast(error.message); $('sourceLink').focus(); }
+  }
   async function playTrack(trackId) {
     const track = trackById(trackId); if (!track) return;
     currentId = trackId;
     currentUrl = track.url;
+    if (!$('officialEmbedWrap').hidden) { $('officialEmbedWrap').replaceChildren(); $('officialEmbedWrap').hidden = true; $('embedMessage').textContent = 'Встроенный плеер закрыт, запущено воспроизведение WAVE.'; }
+    if (track.provider === 'audius') audio.crossOrigin = 'anonymous'; else audio.removeAttribute('crossorigin');
     audio.src = track.url; audio.load();
-    $('nowTitle').textContent = track.name; $('nowArtist').textContent = track.sourceLabel || 'Локальный аудиофайл'; $('albumArt').textContent = '♫';
+    $('nowTitle').textContent = track.name; $('nowArtist').textContent = track.artist ? `${track.artist} · ${track.sourceLabel || 'Музыка'}` : (track.sourceLabel || 'Локальный аудиофайл'); $('albumArt').textContent = '♫';
     setupEQ();
     if (audioCtx?.state === 'suspended') await audioCtx.resume();
     try { await audio.play(); $('playBtn').textContent = 'Ⅱ'; }
@@ -250,11 +365,11 @@
   function showTab(tab) {
     document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page.id === tab));
     document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
-    const names = {home:'Твоя музыка. Твои правила.',library:'Твоя библиотека',equalizer:'Настрой звучание',appearance:'Создай свою атмосферу',stats:'Твоя музыкальная история',account:'Профиль слушателя'};
+    const names = {home:'Твоя музыка. Твои правила.',library:'Твоя библиотека',sources:'Музыка со всего мира',equalizer:'Настрой звучание',appearance:'Создай свою атмосферу',stats:'Твоя музыкальная история',account:'Профиль слушателя'};
     $('pageTitle').textContent = names[tab] || 'WAVE Music';
   }
   function playPause() {
-    if (!currentId) { if (tracks[0]) playTrack(tracks[0].id); else toast('Сначала добавь музыку в библиотеку'); return; }
+    if (!currentId) { if (tracks[0]) playTrack(tracks[0].id); else toast('Добавь файл или найди трек в разделе «Источники»'); return; }
     setupEQ(); if (audioCtx?.state === 'suspended') audioCtx.resume();
     if (audio.paused) audio.play().then(() => $('playBtn').textContent = 'Ⅱ').catch(() => toast('Не удалось начать воспроизведение'));
     else audio.pause();
@@ -266,6 +381,27 @@
   $('addMusic').onclick = $('addMusicEmpty').onclick = $('addMusicLibrary').onclick = () => $('musicFiles').click();
   $('musicFiles').addEventListener('change', async event => { await addFiles(event.target.files); event.target.value = ''; });
   $('searchTracks').addEventListener('input', renderLists); $('libraryFilter').addEventListener('change', renderLists);
+  $('sourceSearchButton').addEventListener('click', () => searchAudius('search'));
+  $('sourceTrendingButton').addEventListener('click', () => searchAudius('trending'));
+  $('sourceSearch').addEventListener('keydown', event => { if (event.key === 'Enter') searchAudius('search'); });
+  $('audiusResults').addEventListener('click', async event => {
+    const button = event.target.closest('button[data-audius-action]'); if (!button) return;
+    const row = button.closest('[data-audius-id]');
+    const item = $('audiusResults')._audiusResults?.find(track => String(track.id) === row?.dataset.audiusId);
+    if (!item) return;
+    button.disabled = true;
+    try { await addAudiusTrack(item, button.dataset.audiusAction === 'play'); }
+    finally { button.disabled = false; }
+  });
+  document.querySelectorAll('[data-provider-search]').forEach(button => button.addEventListener('click', async () => {
+    const query = $('sourceSearch').value.trim() || $('sourceLink').value.trim();
+    if (!window.waveCatalog) { toast('Поиск источников доступен в Windows-версии WAVE'); return; }
+    try { await window.waveCatalog.openProviderSearch(button.dataset.providerSearch, query); }
+    catch (error) { toast(error.message || 'Не удалось открыть сервис'); }
+  }));
+  $('embedLinkButton').addEventListener('click', showOfficialEmbed);
+  $('sourceLink').addEventListener('keydown', event => { if (event.key === 'Enter') showOfficialEmbed(); });
+  $('clearEmbedButton').addEventListener('click', () => { $('officialEmbedWrap').replaceChildren(); $('officialEmbedWrap').hidden = true; $('sourceLink').value = ''; $('embedMessage').textContent = 'Встроенный проигрыватель закрыт.'; });
   $('playBtn').addEventListener('click', playPause);
   $('previousBtn').addEventListener('click', () => { if (!currentId) return; if (audio.currentTime > 3) { audio.currentTime = 0; return; } const index = tracks.findIndex(t => t.id === currentId); if (index > 0) playTrack(tracks[index - 1].id); else if (repeatMode === 1 && tracks.length) playTrack(tracks[tracks.length - 1].id); });
   $('nextBtn').addEventListener('click', playNext);
