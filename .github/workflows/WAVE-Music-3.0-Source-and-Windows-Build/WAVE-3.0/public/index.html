@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>WAVE Music 3.0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="aurora" data-motion="spectrum">
+  <div class="ambient" aria-hidden="true"><div class="ambient-orb orb-one"></div><div class="ambient-orb orb-two"></div><div class="ambient-grid"></div></div>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">W</span><span>WAVE</span><small>MUSIC PLAYER</small></div>
+    <nav class="nav">
+      <button class="nav-item active" data-tab="home"><span>⌂</span>Главная</button>
+      <button class="nav-item" data-tab="library"><span>♫</span>Моя музыка</button>
+      <button class="nav-item" data-tab="equalizer"><span>▥</span>Эквалайзер</button>
+      <button class="nav-item" data-tab="appearance"><span>✧</span>Оформление</button>
+      <button class="nav-item" data-tab="stats"><span>✦</span>Достижения</button>
+      <button class="nav-item" data-tab="account"><span>◎</span>Профиль</button>
+    </nav>
+    <div class="sidebar-bottom"><span class="live-dot"></span> WAVE 3.0 <small>LOCAL MUSIC STUDIO</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">YOUR PERSONAL SOUNDSPACE</div><h1 id="pageTitle">Твоя музыка. Твои правила.</h1></div>
+      <div class="top-actions"><button class="icon-btn" id="shuffleTop" title="Случайный порядок">⤨</button><button class="profile-chip" data-tab="account"><span class="avatar">W</span><span id="profileName">Мой профиль</span></button></div>
+    </header>
+
+    <section class="page active" id="home">
+      <div class="hero">
+        <div class="hero-copy"><span class="pill">WAVE MUSIC 3.0 · PERSONAL PLAYER</span><h2>Погрузись<br>в свой <em>звук.</em></h2><p>Твоя локальная музыкальная коллекция, мощный эквалайзер и оформление под настроение.</p>
+          <div class="hero-actions"><button class="btn primary" id="addMusic">＋ Добавить музыку</button><button class="btn secondary" data-tab="library">Открыть библиотеку <span>→</span></button></div>
+          <div class="file-note">MP3 · WAV · FLAC* · M4A · AAC · OGG · OPUS <small>*зависит от поддержки кодека браузером/Windows</small></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="art-ring ring-a"></div><div class="art-ring ring-b"></div><div class="art-core">W<span>∿</span></div><div class="art-spectrum" id="heroSpectrum"></div></div>
+      </div>
+      <div class="stats-row">
+        <article class="stat-card"><span class="stat-icon">♫</span><div><strong id="homeTracks">0</strong><small>В библиотеке</small></div></article>
+        <article class="stat-card"><span class="stat-icon">◷</span><div><strong id="homeMinutes">0 мин</strong><small>Прослушано</small></div></article>
+        <article class="stat-card"><span class="stat-icon">✦</span><div><strong id="homeAchievements">0 / 8</strong><small>Достижения</small></div></article>
+      </div>
+      <div class="section-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h3>Недавно добавлено</h3></div><button class="text-btn" data-tab="library">Вся библиотека →</button></div>
+      <div class="track-list" id="recentList"><div class="empty-state"><span>♫</span><b>Здесь пока тихо</b><p>Добавь свои аудиофайлы — WAVE соберёт их в библиотеку.</p><button class="btn primary" id="addMusicEmpty">Выбрать файлы</button></div></div>
+      <div class="drop-hint" id="dropHint">Перетащи аудиофайлы сюда, чтобы добавить их в WAVE</div>
+    </section>
+
+    <section class="page" id="library">
+      <div class="section-heading library-head"><div><div class="eyebrow">YOUR MUSIC</div><h3>Моя библиотека</h3><p class="muted" id="libraryCount">Треки хранятся на этом устройстве.</p></div><button class="btn primary" id="addMusicLibrary">＋ Добавить треки</button></div>
+      <div class="library-tools"><input id="searchTracks" type="search" placeholder="⌕  Поиск по названию…"><select id="libraryFilter"><option value="all">Все треки</option><option value="favorites">Избранное</option></select><button class="btn secondary" id="addUrl">＋ Прямая ссылка</button></div>
+      <div class="track-list library-list" id="libraryList"><div class="empty-state"><span>♫</span><b>Библиотека пуста</b><p>Выбери MP3, WAV, FLAC, M4A или другой аудиофайл.</p></div></div>
+    </section>
+
+    <section class="page" id="equalizer">
+      <div class="section-heading"><div><div class="eyebrow">SOUND SHAPING</div><h3>Эквалайзер</h3><p class="muted">Настраивай частоты и меняй характер звучания.</p></div><label class="toggle"><input type="checkbox" id="eqEnabled" checked><span class="toggle-ui"></span><b>Включён</b></label></div>
+      <div class="panel eq-panel">
+        <div class="eq-top"><div><span class="eyebrow">PRESETS</span><h4>Готовые профили</h4></div><select id="eqPreset"><option value="flat">Flat · Ровный</option><option value="pop">Pop</option><option value="rock">Rock</option><option value="jazz">Jazz</option><option value="classical">Classical</option><option value="bass">Bass boost</option><option value="vocal">Vocal clarity</option></select></div>
+        <div class="eq-graph"><div class="eq-zero"></div><div class="eq-bars" id="eqBars"></div></div>
+        <div class="eq-sliders" id="eqSliders"></div>
+        <div class="eq-footer"><button class="btn secondary" id="eqReset">Сбросить</button><span class="muted">Диапазон −12…+12 dB</span><button class="btn primary" id="eqSave">Сохранить профиль</button></div>
+      </div>
+      <div class="info-panel"><b>Как работает эквалайзер</b><p>WAVE обрабатывает звук через Web Audio API. Изменения применяются к воспроизводимым аудиофайлам и прямым аудиоссылкам. Первое нажатие «Play» активирует аудиодвижок браузера.</p></div>
+    </section>
+
+    <section class="page" id="appearance">
+      <div class="section-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h3>Оформление WAVE</h3><p class="muted">Меняй цвета, атмосферу, анимацию и шрифты.</p></div></div>
+      <div class="panel appearance-panel">
+        <div class="setting-group"><div><h4>Цветовая тема</h4><p>Выбери палитру интерфейса.</p></div><div class="swatch-grid" id="themeChoices">
+          <button class="swatch selected" data-theme-choice="aurora"><i class="swatch-color aurora-swatch"></i><b>Aurora</b></button>
+          <button class="swatch" data-theme-choice="neon"><i class="swatch-color neon-swatch"></i><b>Neon</b></button>
+          <button class="swatch" data-theme-choice="sunset"><i class="swatch-color sunset-swatch"></i><b>Sunset</b></button>
+          <button class="swatch" data-theme-choice="ocean"><i class="swatch-color ocean-swatch"></i><b>Ocean</b></button>
+          <button class="swatch" data-theme-choice="mono"><i class="swatch-color mono-swatch"></i><b>Mono</b></button>
+        </div></div>
+        <div class="setting-group"><div><h4>Фоновая атмосфера</h4><p>Выбери фон или загрузи собственное изображение.</p></div><div class="choice-row" id="backgroundChoices"><button class="choice selected" data-background="glow">Glow</button><button class="choice" data-background="mesh">Mesh</button><button class="choice" data-background="stars">Stars</button><button class="choice" data-background="waves">Waves</button><button class="choice" data-background="plain">Minimal</button><button class="choice" id="customBackground">＋ Свой фон</button><input id="backgroundFile" type="file" accept="image/*" hidden></div></div>
+        <div class="setting-group"><div><h4>Анимация</h4><p>Управляй движением интерфейса.</p></div><div class="choice-row" id="motionChoices"><button class="choice selected" data-motion="spectrum">Spectrum</button><button class="choice" data-motion="aurora">Aurora Flow</button><button class="choice" data-motion="orbit">Orbit</button><button class="choice" data-motion="float">Floating</button><button class="choice" data-motion="none">Без анимации</button></div></div>
+        <div class="setting-group"><div><h4>Шрифт интерфейса</h4><p>Используются системные шрифты — загружать их отдельно не нужно.</p></div><select id="fontChoice" class="font-select"><option value="system">System UI</option><option value="arial">Arial</option><option value="trebuchet">Trebuchet MS</option><option value="georgia">Georgia</option><option value="verdana">Verdana</option><option value="mono">Consolas</option></select></div>
+        <div class="setting-group"><div><h4>Акцентный цвет</h4><p>Выбери свой цвет кнопок и подсветки.</p></div><input type="color" id="accentPicker" value="#9e83ff" class="color-picker"></div>
+        <div class="setting-actions"><button class="btn secondary" id="resetAppearance">Вернуть стандартное оформление</button><span class="muted" id="appearanceSaved">Изменения сохраняются автоматически.</span></div>
+      </div>
+    </section>
+
+    <section class="page" id="stats">
+      <div class="section-heading"><div><div class="eyebrow">LISTENING JOURNEY</div><h3>Твои достижения</h3><p class="muted">Каждый трек — часть твоей музыкальной истории.</p></div></div>
+      <div class="stats-row wide"><article class="stat-card"><span class="stat-icon">♫</span><div><strong id="statPlays">0</strong><small>Запусков</small></div></article><article class="stat-card"><span class="stat-icon">◷</span><div><strong id="statTime">0 ч</strong><small>Время музыки</small></div></article><article class="stat-card"><span class="stat-icon">☀</span><div><strong id="statDays">0</strong><small>Активных дней</small></div></article></div>
+      <div class="achievement-grid" id="achievementGrid"></div>
+    </section>
+
+    <section class="page" id="account">
+      <div class="section-heading"><div><div class="eyebrow">WAVE IDENTITY</div><h3>Профиль слушателя</h3><p class="muted">Локальный профиль и данные этой установки.</p></div></div>
+      <div class="profile-card panel"><div class="profile-avatar">W</div><div class="profile-data"><label for="displayName">Твоё имя в WAVE</label><input id="displayName" maxlength="30" placeholder="Как тебя называть?"><button class="btn primary" id="saveName">Сохранить имя</button><p class="muted" id="profileMessage">Профиль хранится локально на этом устройстве.</p></div></div>
+      <div class="info-panel cloud-note"><b>О синхронизации и онлайн-каталогах</b><p>Эта сборка — самостоятельный локальный плеер: она воспроизводит добавленные тобой аудиофайлы и прямые ссылки на аудиопотоки. Для облачных аккаунтов и каталогов Spotify/YouTube нужны отдельные официальные API-доступы и соблюдение их ограничений. WAVE не обходит DRM и не извлекает защищённые потоки.</p></div>
+      <div class="info-panel"><b>Хранение музыки</b><p>Добавленные файлы сохраняются в локальной базе браузера/приложения на этом устройстве. Исходные файлы на диске не перемещаются и не удаляются.</p><button class="btn danger" id="clearLibrary">Очистить библиотеку WAVE</button></div>
+    </section>
+  </main>
+
+  <footer class="player-bar">
+    <div class="now-playing"><div class="album-art" id="albumArt">♫</div><div class="now-meta"><b id="nowTitle">Ничего не играет</b><small id="nowArtist">Добавь свои аудиофайлы</small></div><button class="heart-btn" id="nowFavorite" title="В избранное">♡</button></div>
+    <div class="playback"><div class="transport"><button id="shuffleBtn" class="transport-btn" title="Перемешать">⤨</button><button id="previousBtn" class="transport-btn" title="Предыдущий">|◀</button><button id="playBtn" class="play-btn" title="Воспроизвести">▶</button><button id="nextBtn" class="transport-btn" title="Следующий">▶|</button><button id="repeatBtn" class="transport-btn" title="Повтор: выключен">↻</button></div><div class="timeline"><span id="timeCurrent">0:00</span><input id="seekBar" type="range" min="0" max="1000" value="0"><span id="timeTotal">0:00</span></div></div>
+    <div class="player-right"><button id="muteBtn" class="transport-btn" title="Звук">◖</button><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="0.82"><button class="transport-btn eq-shortcut" data-tab="equalizer" title="Эквалайзер">▥</button></div>
+    <audio id="audio" preload="metadata"></audio>
+  </footer>
+  <input id="musicFiles" type="file" accept="audio/*,.flac,.opus,.mp3,.m4a,.aac,.wav,.ogg" multiple hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
