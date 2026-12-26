@@ -30,7 +30,7 @@ jobs:
       - name: Upload Windows EXE files
         uses: actions/upload-artifact@v4
         with:
-          name: WAVE-Music-3.0-Windows
+          name: WAVE-Music-3.1-Windows
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 30
