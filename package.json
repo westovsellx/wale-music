@@ -1,7 +1,8 @@
 {
   "name": "wave-music-player",
   "version": "3.0.0",
-  "description": "WAVE Music 3.0 — local music player with 7-band EQ and customizable interface",
+  "description": "WAVE Music 3.0 - Music Player",
+  "author": "WAVE",
   "main": "src/main.cjs",
   "license": "UNLICENSED",
   "scripts": {
@@ -15,12 +16,20 @@
   "build": {
     "appId": "com.wave.music.player",
     "productName": "WAVE Music",
-    "directories": { "output": "dist" },
-    "files": ["src/**/*", "public/**/*", "package.json"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "public/**/*",
+      "package.json"
+    ],
     "asar": true,
     "win": {
-  "target": ["nsis", "portable"]
-},
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "oneClick": false,
