@@ -10,7 +10,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -18,22 +18,60 @@ jobs:
     steps:
       - name: Get source code
         uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install build dependencies
-        run: npm install
+      - name: Generate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Save lockfile to branch
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if (git diff --cached --quiet) {
+            Write-Host "package-lock.json is already up to date."
+          } else {
+            git commit -m "build: lock npm dependencies"
+            git push origin HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}
+          }
+
+      - name: Install exact dependencies
+        run: npm ci
+
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
 
       - name: Build Windows installer and portable EXE
         run: npm run dist:win
 
-      - name: Upload Windows EXE files
+      - name: Generate software bill of materials
+        shell: pwsh
+        run: npm sbom --sbom-format=cyclonedx | Out-File -Encoding utf8 dist/wave-sbom.json
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-FileHash (Get-ChildItem dist -Filter *.exe).FullName -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash)  $($_.Path)" } |
+            Set-Content -Encoding utf8 dist/SHA256SUMS.txt
+
+      - name: Upload Windows build and security reports
         uses: actions/upload-artifact@v4
         with:
-          name: WAVE-Music-3.2-Windows
-          path: dist/*.exe
+          name: WAVE-Music-3.2-Windows-Checked
+          path: |
+            dist/*.exe
+            dist/wave-sbom.json
+            dist/SHA256SUMS.txt
+            package-lock.json
           if-no-files-found: error
           retention-days: 30
