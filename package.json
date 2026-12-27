@@ -30,6 +30,7 @@
       "package.json"
     ],
     "asar": true,
+    "updateManifest": false,
     "win": {
       "target": [
         "nsis",
