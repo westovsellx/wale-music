@@ -1,16 +1,21 @@
 {
   "name": "wave-music-player",
-  "version": "3.1.0",
-  "description": "WAVE Music 3.1",
+  "version": "3.2.0",
+  "description": "WAVE Music 3.2",
   "main": "src/main.cjs",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis portable --publish never"
+    "dist:win": "electron-builder --win portable --publish never"
   },
   "devDependencies": {
-    "electron": "^35.0.0",
-    "electron-builder": "^26.0.12"
+    "electron": "^45.8.2",
+    "electron-builder": "27.0.0-alpha.18"
+  },
+  "overrides": {
+    "@electron/rebuild": {
+      "node-gyp": "^13.2.0"
+    }
   },
   "build": {
     "appId": "com.wave.music.player",
@@ -25,13 +30,9 @@
     ],
     "asar": true,
     "win": {
-      "target": ["nsis", "portable"]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "target": [
+        "portable"
+      ]
     }
   }
 }
