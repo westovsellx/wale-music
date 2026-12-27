@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis portable --publish never"
+    "dist:win": "electron-builder --win portable --publish never"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -29,18 +29,10 @@
       "package.json"
     ],
     "asar": true,
-    "publish": [],
     "win": {
       "target": [
-        "nsis",
         "portable"
       ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
     }
   }
 }
