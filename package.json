@@ -17,6 +17,7 @@
       "node-gyp": "^13.2.0"
     }
   },
+  "publish": null,
   "build": {
     "appId": "com.wave.music.player",
     "productName": "WAVE Music",
