@@ -31,7 +31,7 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts
 
       - name: Apply non-breaking dependency security fixes
-        run: npm audit fix --package-lock-only --ignore-scripts
+        run: npm audit fix --ignore-scripts
 
       - name: Save lockfile to branch
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
